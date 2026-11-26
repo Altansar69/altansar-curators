@@ -360,8 +360,21 @@ const callBackend = (name: string) => {
       return `「${text}」`;
     return `“${text}”`;
   }
+  // The Starlight webkit script may not see the page's own globals (g_steamID),
+  // so also read the logged-in account from the store's application config.
+  function pageSteamId() {
+    try {
+      if (window.g_steamID) return String(window.g_steamID);
+    } catch {}
+    try {
+      const raw = document.getElementById("application_config")?.getAttribute("data-userinfo");
+      const info = raw ? JSON.parse(raw) : null;
+      if (info?.steamid) return String(info.steamid);
+    } catch {}
+    return "";
+  }
   function isAltansar() {
-    const steamId = window.g_steamID;
+    const steamId = pageSteamId();
     if (steamId)
       return steamId === ALTANSAR_STEAM_ID;
     const avatar = document.querySelector("a#global_actions_avatar");
